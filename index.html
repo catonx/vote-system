@@ -7,28 +7,200 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     .header {
-      text-align: center;
-      margin-bottom: 20px;
-      padding: 10px 0;
+      width: 100%;
+      max-width: 700px;
+      box-sizing: border-box;
+      margin: 20px auto;
     }
 
-    .afpi-logo {
-      width: 160px;
-      max-width: 60%;
-      margin-bottom: 10px;
+    .afpi-hero {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background:
+        linear-gradient(125deg, #092b21 0%, #165c48 52%, #82a85d 100%);
+      box-shadow: 0 5px 20px rgba(0,0,0,0.15);
     }
 
-    .title-main {
+    .afpi-hero-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+    }
+
+    .afpi-hero-fallback-image,
+    .afpi-hero-overlay,
+    .afpi-hero-logo,
+    .afpi-hero-logo-fallback,
+    .afpi-hero-title {
+      display: none;
+    }
+
+    .afpi-hero-fallback-image,
+    .afpi-hero-overlay {
+      border-radius: inherit;
+    }
+
+    .afpi-hero.image-fallback .afpi-hero-fallback-image {
+      display: block;
+    }
+
+    .afpi-hero.image-fallback .afpi-hero-overlay,
+    .afpi-hero.image-fallback .afpi-hero-title {
+      display: block;
+    }
+
+    .afpi-hero.image-fallback .afpi-hero-logo {
+      display: block;
+    }
+
+    .afpi-hero-silhouette {
+      position: absolute;
+      right: 10%;
+      bottom: -2%;
+      display: none;
+      width: 38%;
+      height: 82%;
+      opacity: 0.24;
+      transform: skewX(-8deg);
+      z-index: 0;
+    }
+
+    .afpi-hero-silhouette::before,
+    .afpi-hero-silhouette::after {
+      position: absolute;
+      bottom: 0;
+      width: 34%;
+      height: 75%;
+      border-radius: 48% 48% 8% 8%;
+      background: #d8e6c0;
+      content: "";
+    }
+
+    .afpi-hero-silhouette::before {
+      left: 8%;
+      box-shadow: 0 -58px 0 -10px #d8e6c0;
+    }
+
+    .afpi-hero-silhouette::after {
+      right: 8%;
+      height: 88%;
+      box-shadow: 0 -66px 0 -10px #d8e6c0;
+    }
+
+    .afpi-hero.image-fallback .afpi-hero-image {
+      display: none;
+    }
+
+    .afpi-hero.image-fallback .afpi-hero-silhouette {
+      display: block;
+    }
+
+    .afpi-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(
+          135deg,
+          rgba(8, 30, 18, 0.42),
+          rgba(29, 75, 42, 0.16),
+          rgba(175, 190, 120, 0.04),
+          rgba(255, 255, 255, 0.02)
+        );
+      z-index: 1;
+    }
+
+    .afpi-hero-logo {
+      position: absolute;
+      top: 22px;
+      right: 25px;
+      width: 135px;
+      max-width: 30%;
+      z-index: 2;
+      filter: drop-shadow(0 4px 10px rgba(255,255,255,0.32));
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 6px;
+    }
+
+    .afpi-hero-logo-fallback {
+      position: absolute;
+      top: 22px;
+      right: 25px;
+      display: none;
+      z-index: 2;
+      color: #f2f7df;
       font-size: 26px;
-      margin: 5px 0;
-      color: #1d4ed8;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.55);
     }
 
-    .subtitle {
-      margin: 0;
-      font-size: 14px;
-      color: #555;
+    .afpi-hero.logo-fallback .afpi-hero-logo-fallback {
+      display: block;
+    }
+
+    .afpi-hero-title {
+      position: absolute;
+      left: 35px;
+      bottom: 30px;
+      z-index: 2;
+      color: #b9c97c;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.55);
+    }
+
+    .afpi-hero-main {
+      font-size: clamp(24px, 4vw, 40px);
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #cddd8a;
+    }
+
+    .afpi-hero-year {
+      margin-top: 3px;
+      font-size: clamp(20px, 3vw, 30px);
+      font-weight: 600;
+      letter-spacing: 4px;
+      color: #dfeab3;
+    }
+
+    @media (max-width: 600px) {
+      .afpi-hero {
+        aspect-ratio: 4 / 1;
+        border-radius: 12px;
+      }
+      .afpi-hero-logo {
+        width: 100px;
+        top: 15px;
+        right: 15px;
+        max-width: 24%;
+      }
+      .afpi-hero-logo-fallback {
+        top: 15px;
+        right: 15px;
+        font-size: 20px;
+      }
+      .afpi-hero-title {
+        left: 20px;
+        bottom: 20px;
+        max-width: calc(100% - 40px);
+      }
+      .afpi-hero-main {
+        font-size: clamp(15px, 5vw, 24px);
+        line-height: 1.08;
+        letter-spacing: 0.5px;
+      }
+      .afpi-hero-year {
+        font-size: clamp(14px, 4vw, 20px);
+        letter-spacing: 2px;
+      }
     }
     body {
       font-family: 'Inter', sans-serif;
@@ -195,9 +367,35 @@
   </div>
 
   <div class="header">
-    <img src="https://afpi.or.id/assets/images/AFPI%20Final%20Logo%20with%20Abbreviation.png" 
-         alt="AFPI Logo" class="afpi-logo" />
-    <h1 class="title-main">Online Voting System</h1>
+    <div class="afpi-hero">
+      <img
+        class="afpi-hero-image"
+        src="./AFPI_munaslub.png"
+        alt="Musyawarah Nasional Luar Biasa dan Rakernas AFPI Tahun 2026, Jakarta, 10 Desember 2026"
+        onerror="const hero=this.closest('.afpi-hero'); hero.classList.add('image-fallback'); const fallback=hero.querySelector('.afpi-hero-fallback-image'); fallback.src=fallback.dataset.src; this.remove();"
+      />
+      <img
+        class="afpi-hero-fallback-image"
+        data-src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1600&q=85"
+        alt="Modern financial collaboration"
+        onerror="this.remove();"
+      />
+      <div class="afpi-hero-silhouette" aria-hidden="true"></div>
+      <div class="afpi-hero-overlay"></div>
+
+      <img
+        src="https://afpi.or.id/assets/images/AFPI%20Final%20Logo%20with%20Abbreviation.png"
+        alt="AFPI Logo"
+        class="afpi-hero-logo"
+        onerror="this.closest('.afpi-hero').classList.add('logo-fallback'); this.remove();"
+      />
+      <div class="afpi-hero-logo-fallback" aria-hidden="true">AFPI</div>
+
+      <div class="afpi-hero-title">
+        <div class="afpi-hero-main">MUSYAWARAH AFPI IV</div>
+        <div class="afpi-hero-year">2026</div>
+      </div>
+    </div>
   </div>
   <!-- VOTER MODAL (hidden until needed) -->
   <div id="voterModal" aria-hidden="true">

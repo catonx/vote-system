@@ -248,18 +248,27 @@
     .voting-options-panel.group-vote-child .panel-heading {
       align-items: center;
       justify-content: center;
-      margin-bottom: 14px;
-      padding: 12px 14px;
-      border: 1px solid rgba(23, 107, 69, 0.18);
-      border-radius: 8px;
-      background: #eef8f1;
+      margin-bottom: 18px;
+      padding: 18px 22px;
+      border: none;
+      border-left: 6px solid #0f2e1f;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1f8a5c, #176b45);
+      box-shadow: 0 12px 26px rgba(23, 59, 42, 0.22);
       text-align: center;
     }
 
     .voting-options-panel.group-vote-child .panel-heading span:last-child {
-      color: #173b2a;
-      font-size: 20px;
+      color: #ffffff;
+      font-size: 21px;
       font-weight: 800;
+      line-height: 1.4;
+      letter-spacing: 0.2px;
+    }
+
+    .voting-options-panel.group-vote-child .panel-heading.is-ended {
+      background: linear-gradient(135deg, #b42318, #8a1b12);
+      border-left-color: #5c110b;
     }
 
     body.group-vote-mode .vote-card {
@@ -268,6 +277,73 @@
 
     body.group-vote-mode .vote-card img {
       display: none;
+    }
+
+    .group-vote-results {
+      display: none;
+      margin-top: 22px;
+    }
+
+    .group-vote-results.is-visible {
+      display: block;
+    }
+
+    .group-vote-results-title {
+      margin: 0 0 14px;
+      color: #173b2a;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .group-vote-results-notice,
+    .results-pending-notice {
+      display: none;
+      margin: 0;
+      padding: 14px 16px;
+      border: 1px solid rgba(23, 107, 69, 0.18);
+      border-radius: 10px;
+      background: #f0fdf4;
+      color: #176b45;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .group-vote-results-notice.is-visible,
+    #resultsSection.results-pending .results-pending-notice {
+      display: block;
+    }
+
+    #resultsSection.results-pending .results-actions,
+    #resultsSection.results-pending .results-chart-wrap,
+    #resultsSection.results-pending #resultMedia {
+      display: none;
+    }
+
+    .group-vote-results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .group-result-card {
+      padding: 18px;
+      border: 1px solid rgba(23, 59, 42, 0.14);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 10px 24px rgba(23, 59, 42, 0.08);
+    }
+
+    .group-result-title {
+      margin-bottom: 12px;
+      color: #173b2a;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .group-result-canvas-wrap {
+      position: relative;
+      height: 220px;
     }
     .group-vote-navigation {
       display: none;
@@ -548,6 +624,22 @@
     .section {
       margin-top: 30px;
     }
+    .default-page {
+      display: none;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    .default-page h2 {
+      margin: 0 0 10px;
+      color: #173b2a;
+    }
+    .default-page p {
+      color: #64748b;
+    }
+    .default-page button {
+      width: auto;
+      padding: 10px 20px;
+    }
     .option-input {
       display: flex;
       gap: 8px;
@@ -757,25 +849,51 @@
       font-size: 12px;
     }
 
-    .token-qr-status {
+    .token-panel.qr-detected label,
+    .token-panel.qr-detected input,
+    .token-panel.qr-detected .token-help {
       display: none;
-      margin: 0 0 10px;
-      color: #176b45;
-      font-size: 12px;
-      font-weight: 700;
     }
 
-    .token-panel.qr-detected .token-qr-status {
-      display: block;
-    }
-
-    .token-panel.qr-detected input {
-      border-color: rgba(23, 107, 69, 0.45);
-      background: #f0fdf4;
+    .token-panel.qr-detected {
+      padding: 0;
+      border: 0;
+      background: transparent;
     }
 
     .token-panel button {
       margin: 0;
+    }
+
+    .token-panel button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .token-submission-status {
+      display: none;
+      margin: 10px 0 0;
+      color: #b42318;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .token-submission-status.is-visible {
+      display: block;
+    }
+
+    .token-panel.qr-detected button {
+      padding: 14px;
+      border-radius: 10px;
+      background: #176b45;
+      box-shadow: 0 8px 18px rgba(23, 107, 69, 0.25);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .token-panel.qr-detected button:hover {
+      background: #125637;
     }
 
     .attendance-panel {
@@ -945,6 +1063,12 @@
       font-size: 13px;
     }
 
+    .qr-generator-total {
+      margin: 0 0 16px;
+      color: #173b2a;
+      font-weight: 700;
+    }
+
     .qr-generator-actions {
       display: flex;
       gap: 10px;
@@ -957,15 +1081,16 @@
 
     .qr-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
     }
 
     .qr-card {
       position: relative;
       display: flex;
+      min-width: 0;
       min-height: 330px;
-      padding: 20px 16px 16px;
+      padding: 44px 16px 16px;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
@@ -974,6 +1099,21 @@
       background: #fff;
       box-shadow: 0 5px 16px rgba(23, 59, 42, 0.09);
       text-align: center;
+    }
+
+    .qr-card-number {
+      position: absolute;
+      top: 0;
+      right: 0;
+      padding: 4px 8px;
+      border-radius: 0 10px 0 6px;
+      background: #176b45;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
 
     .qr-card-name {
@@ -987,14 +1127,17 @@
 
     .qr-code {
       display: flex;
+      width: 100%;
       min-height: 180px;
       align-items: center;
       justify-content: center;
     }
 
-    .qr-code img {
+    .qr-code img,
+    .qr-code canvas {
       width: 180px;
-      height: 180px;
+      max-width: 100%;
+      height: auto;
     }
 
     .qr-card-meta {
@@ -1037,7 +1180,6 @@
       }
 
       body.qr-generator-mode .qr-cards {
-        grid-template-columns: repeat(3, 1fr);
         gap: 10px;
       }
 
@@ -1107,8 +1249,8 @@
     <div class="afpi-hero">
       <img
         class="afpi-hero-image"
-        src="https://afpi.or.id/fm/voting_system_munas_afpi_iv.jpeg"
-        alt="Munas AFPI IV"
+        src="./AFPI_munaslub.png"
+        alt="Musyawarah Nasional Luar Biasa dan Rakernas AFPI Tahun 2026, Jakarta, 10 Desember 2026"
         onerror="const hero=this.closest('.afpi-hero'); hero.classList.add('image-fallback'); const fallback=hero.querySelector('.afpi-hero-fallback-image'); fallback.src=fallback.dataset.src; this.remove();"
       />
       <img
@@ -1162,6 +1304,10 @@
           Child dari group (opsional)
           <select id="parentContextSelect"><option value="">Tidak di dalam group</option></select>
         </label>
+        <label id="attendanceContextField" class="form-label" for="attendanceContextSelect">
+          Diawali sesi absensi
+          <select id="attendanceContextSelect"><option value="">Tanpa absensi (langsung vote)</option></select>
+        </label>
         <div id="contextSessionFields">
           <label class="form-label" for="contextEndsAt">Waktu sesi berakhir</label>
           <input id="contextEndsAt" type="datetime-local" required />
@@ -1190,6 +1336,10 @@
             <button type="button" class="remove-option" aria-label="Hapus opsi" disabled>X</button>
           </div>
         </div>
+        <label id="contextDefaultImageField" class="form-label">
+          <input id="contextUseDefaultImage" type="checkbox" checked style="width:auto; margin-right:8px;" />
+          Gunakan gambar default jika opsi tidak diupload gambar
+        </label>
         <label id="contextAttendanceField" class="form-label">
           <input id="contextAttendance" type="checkbox" style="width:auto; margin-right:8px;" />
           Absen
@@ -1212,7 +1362,14 @@
           <button type="button" id="printQrCards">Cetak / Simpan PDF</button>
         </div>
       </div>
+      <p id="qrCardsTotal" class="qr-generator-total" aria-live="polite"></p>
       <div id="qrCards" class="qr-cards" aria-live="polite"></div>
+    </div>
+
+    <div id="defaultPage" class="section default-page" role="status">
+      <h2>Belum ada sesi aktif</h2>
+      <p>Saat ini tidak ada sesi voting atau absensi yang tersedia.</p>
+      <button id="refreshDefaultPage" type="button">Periksa kembali</button>
     </div>
 
     <!-- VOTER SECTION -->
@@ -1235,10 +1392,15 @@
         <div class="token-panel">
           <label for="tokenInput">Token voting</label>
           <input id="tokenInput" placeholder="Enter your unique token" />
-          <p id="tokenQrStatus" class="token-qr-status">Token QR terdeteksi dan siap digunakan.</p>
           <p class="token-help">Masukkan token unik Anda untuk mengirimkan pilihan.</p>
-          <button id="submitVote">Submit Vote</button>
+          <button id="submitVote" disabled>Submit Vote</button>
+          <p id="tokenSubmissionStatus" class="token-submission-status" role="status"></p>
         </div>
+      </div>
+      <div id="groupVoteResults" class="group-vote-results">
+        <h3 class="group-vote-results-title">Hasil Vote</h3>
+        <p id="groupVoteResultsNotice" class="group-vote-results-notice">Hasil Vote akan muncul setelah sesi selesai.</p>
+        <div id="groupVoteResultsList" class="group-vote-results-list"></div>
       </div>
       <div id="attendancePanel" class="attendance-panel" aria-live="polite">
         <div class="panel-heading">Konfirmasi Kehadiran</div>
@@ -1264,6 +1426,7 @@
           <button id="refreshResults" type="button">Refresh Results</button>
         </div>
       </div>
+      <p class="results-pending-notice">Hasil Vote akan muncul setelah sesi selesai.</p>
       <div class="results-chart-wrap">
         <canvas id="defaultResultsChart" class="result-chart-canvas default-result-chart" width="400" height="200"></canvas>
         <canvas id="resultOnlyResultsChart" class="result-chart-canvas result-only-chart" width="400" height="200"></canvas>
@@ -1326,6 +1489,7 @@
     const votingSectionLabel = document.getElementById("votingSectionLabel");
     const tokenPanel = document.querySelector(".token-panel");
     const tokenInput = document.getElementById("tokenInput");
+    const tokenSubmissionStatus = document.getElementById("tokenSubmissionStatus");
     const tokenFromQr = urlParams.get("token");
     const contextFromQr = urlParams.get("contextId");
     const submitVoteButton = document.getElementById("submitVote");
@@ -1335,6 +1499,8 @@
     const attendanceHelp = document.getElementById("attendanceHelp");
     const submitAttendanceButton = document.getElementById("submitAttendance");
     const resultsSection = document.getElementById("resultsSection");
+    const defaultPage = document.getElementById("defaultPage");
+    const voterSection = document.getElementById("voterSection");
     const voterPageTitle = document.getElementById("voterPageTitle");
     const voteInstruction = document.getElementById("voteInstruction");
     const groupVoteNavigation = document.getElementById("groupVoteNavigation");
@@ -1342,7 +1508,11 @@
     const groupVotePreviousButton = document.getElementById("groupVotePrevious");
     const groupVoteNextButton = document.getElementById("groupVoteNext");
     const qrCards = document.getElementById("qrCards");
+    const qrCardsTotal = document.getElementById("qrCardsTotal");
     const resultMedia = document.getElementById("resultMedia");
+    const groupVoteResultsEl = document.getElementById("groupVoteResults");
+    const groupVoteResultsNotice = document.getElementById("groupVoteResultsNotice");
+    const groupVoteResultsList = document.getElementById("groupVoteResultsList");
     const chartCanvas = document.getElementById(
       isResultPage ? "resultOnlyResultsChart" : "defaultResultsChart"
     );
@@ -1356,6 +1526,18 @@
     let isGroupVoteMode = false;
     let groupVoteSubmitted = false;
     const selectedChoices = {};
+    let groupResultCharts = [];
+    let resultsPendingTimer = null;
+    let groupResultsPendingTimer = null;
+    let defaultPageTimer = null;
+    let submittedVoteContexts = new Set();
+    const verifiedVoteContexts = new Set();
+    let voteStatusRequestId = 0;
+    let voteStatusDebounce = null;
+    let lastVoteStatusToken = "";
+    let voteStatusPending = false;
+    let voteStatusError = "";
+    let pendingVoteContextId = null;
 
     if (tokenFromQr) {
       tokenInput.value = tokenFromQr.trim();
@@ -1374,21 +1556,25 @@
     async function loadQrCards() {
       if (!isQrGeneratorPage || !qrCards) return;
       qrCards.innerHTML = `<div class="shimmer"></div>`;
+      qrCardsTotal.textContent = "Memuat jumlah QR...";
       try {
         const response = await apiPost({ action: "getTokens", adminKey });
+        if (!response?.success) throw new Error(response?.message || "Gagal mengambil daftar peserta.");
         const tokens = response.tokens || [];
+        qrCardsTotal.textContent = `Total QR: ${tokens.length}`;
         if (!tokens.length) {
           qrCards.innerHTML = `<div class="qr-empty">Tidak ada peserta pada sheet Tokens.</div>`;
           return;
         }
 
         qrCards.innerHTML = "";
-        tokens.forEach(participant => {
+        tokens.forEach((participant, index) => {
           const card = document.createElement("article");
           card.className = "qr-card";
           const name = participant.identifier || "Peserta";
           const status = participant.used ? "Sudah digunakan" : "Siap digunakan";
           card.innerHTML = `
+            <div class="qr-card-number">${index + 1}</div>
             <div class="qr-card-name">${escapeHtml(name)}</div>
             <div class="qr-code" aria-label="QR untuk ${escapeHtml(name)}"></div>
             <div class="qr-card-meta">Scan untuk membuka voting</div>
@@ -1406,6 +1592,7 @@
         });
       } catch (error) {
         console.error("load QR cards error:", error);
+        qrCardsTotal.textContent = "Jumlah QR tidak tersedia.";
         qrCards.innerHTML = `<div class="qr-empty">Gagal mengambil daftar peserta.</div>`;
       }
     }
@@ -1440,7 +1627,14 @@
 
     async function loadAdminGroupContexts() {
       const parentContextSelect = document.getElementById("parentContextSelect");
-      const response = await apiPost({ action: "getGroupContexts", adminKey });
+      const attendanceContextSelect = document.getElementById("attendanceContextSelect");
+      const [response, contextResponse] = await Promise.all([
+        apiPost({ action: "getGroupContexts", adminKey }),
+        apiGet("action=getContexts")
+      ]);
+      if (!response?.success || !contextResponse?.success || !Array.isArray(contextResponse.contexts)) {
+        throw new Error(response?.message || contextResponse?.message || "Gagal memuat sesi.");
+      }
       const groups = response.contexts || [];
       parentContextSelect.innerHTML = `<option value="">Tidak di dalam group</option>`;
       groups.forEach(group => {
@@ -1448,6 +1642,13 @@
         option.value = group.id;
         option.textContent = group.title;
         parentContextSelect.appendChild(option);
+      });
+      attendanceContextSelect.innerHTML = `<option value="">Tanpa absensi (langsung vote)</option>`;
+      contextResponse.contexts.filter(context => context.attendance === true).forEach(context => {
+        const option = document.createElement("option");
+        option.value = context.id;
+        option.textContent = context.title;
+        attendanceContextSelect.appendChild(option);
       });
     }
 
@@ -1499,6 +1700,12 @@
       return Boolean(endDate && endDate.getTime() > Date.now());
     }
 
+    function isContextAvailable(context) {
+      const startDate = context?.starts_at ? new Date(context.starts_at) : null;
+      return Boolean(isContextOpen(context) &&
+        (!startDate || (!Number.isNaN(startDate.getTime()) && startDate.getTime() <= Date.now())));
+    }
+
     function getContextLatestDate(context) {
       const createdAt = context?.created_at || context?.createdAt;
       const createdDate = createdAt ? new Date(createdAt) : null;
@@ -1509,22 +1716,12 @@
     function getVoterContexts(allContexts) {
       const groupContexts = allContexts.filter(context => context.is_group === true);
       const groupIdsWithOpenChildren = new Set(allContexts
-        .filter(context => context.parent_context_id && !context.is_group && !context.attendance && isContextOpen(context))
+        .filter(context => context.parent_context_id && !context.is_group && !context.attendance && isContextAvailable(context))
         .map(context => String(context.parent_context_id)));
-      const openContexts = allContexts
-        .filter(context => !context.is_group && !context.parent_context_id && isContextOpen(context))
+      return allContexts
+        .filter(context => !context.is_group && !context.parent_context_id && isContextAvailable(context))
         .concat(groupContexts.filter(context => groupIdsWithOpenChildren.has(String(context.id))))
         .sort((left, right) => getContextLatestDate(right) - getContextLatestDate(left));
-      if (openContexts.length) return openContexts;
-
-      const latestContext = [...allContexts.filter(context => !context.is_group)]
-        .sort((left, right) => getContextLatestDate(right) - getContextLatestDate(left))[0];
-      if (!latestContext) return [];
-      if (latestContext.parent_context_id) {
-        const parent = groupContexts.find(context => String(context.id) === String(latestContext.parent_context_id));
-        return parent ? [parent] : [latestContext];
-      }
-      return [latestContext];
     }
 
     function isAttendanceContext(context) {
@@ -1570,20 +1767,44 @@
       return Array.isArray(answer) ? answer.length > 0 : Boolean(answer);
     }
 
+    function validateChoiceLimit(context, selectedCount) {
+      if (!context?.is_multiple || !context.is_limited) return true;
+
+      const maxChoices = Number(context.max_choices);
+      if (!Number.isInteger(maxChoices) || maxChoices < 1) {
+        alert("Batas maksimal pilihan pada konteks ini tidak valid.");
+        return false;
+      }
+      if (selectedCount !== maxChoices) {
+        alert(`Pilih tepat ${maxChoices} opsi. Anda memilih ${selectedCount} opsi.`);
+        return false;
+      }
+      return true;
+    }
+
     function syncGroupVoteNavigation() {
       if (!isGroupVoteMode || !groupVoteChildren.length) return;
       const currentChild = groupVoteChildren[groupVoteIndex];
       const isLastChild = groupVoteIndex === groupVoteChildren.length - 1;
       const hasCurrentAnswer = hasGroupVoteAnswer(groupVoteAnswers[String(currentChild.id)]);
       const allChildrenAnswered = groupVoteChildren.every(child => hasGroupVoteAnswer(groupVoteAnswers[String(child.id)]));
+      const tokenVerified = Boolean(tokenInput.value.trim()) && groupVoteChildren.every(child => (
+        verifiedVoteContexts.has(String(child.id))
+      ));
+      const hasSubmittedChild = groupVoteSubmitted || groupVoteChildren.some(child => (
+        submittedVoteContexts.has(String(child.id))
+      ));
+      const submissionBlocked = hasSubmittedChild || voteStatusPending || Boolean(voteStatusError);
 
       groupVoteProgress.textContent = `${groupVoteIndex + 1} dari ${groupVoteChildren.length}`;
-      groupVotePreviousButton.disabled = groupVoteSubmitted || groupVoteIndex === 0;
+      groupVotePreviousButton.disabled = submissionBlocked || groupVoteIndex === 0;
       groupVoteNextButton.style.display = isLastChild ? "none" : "block";
-      groupVoteNextButton.disabled = groupVoteSubmitted || (!hasCurrentAnswer && isContextOpen(currentChild));
+      groupVoteNextButton.disabled = submissionBlocked || (!hasCurrentAnswer && isContextOpen(currentChild));
       submitVoteButton.style.display = isLastChild ? "block" : "none";
-      submitVoteButton.disabled = groupVoteSubmitted || !isLastChild || !allChildrenAnswered || !isContextOpen(currentChild);
-      submitVoteButton.title = submitVoteButton.disabled ? "Pilih jawaban pada semua bagian sebelum mengirim." : "";
+      submitVoteButton.disabled = submissionBlocked || !isLastChild || !allChildrenAnswered || !isContextOpen(currentChild) || !tokenVerified;
+      submitVoteButton.title = hasSubmittedChild
+        ? "Token ini sudah melakukan vote pada konteks ini."
+        : voteStatusError || (submitVoteButton.disabled ? "Pilih jawaban pada semua bagian sebelum mengirim." : "");
     }
 
     async function showGroupVoteStep() {
@@ -1596,6 +1817,13 @@
     }
 
     async function updateAttendanceMode(context) {
+      if (voteStatusDebounce !== null) {
+        clearTimeout(voteStatusDebounce);
+        voteStatusDebounce = null;
+      }
+      voteStatusRequestId += 1;
+      voteStatusPending = false;
+      voteStatusError = "";
       const attendanceMode = isAttendanceContext(context);
       const groupVoteContext = Boolean(!attendanceMode && context?.is_group && !isAdmin);
       document.body.classList.toggle("group-vote-mode", groupVoteContext);
@@ -1603,7 +1831,8 @@
       attendancePanel.classList.toggle("is-visible", attendanceMode);
       votingOptionsPanel.style.display = attendanceMode ? "none" : "block";
       tokenPanel.style.display = attendanceMode ? "none" : "block";
-      resultsSection.style.display = attendanceMode || (context?.is_group && !isAdmin) ? "none" : "block";
+      groupVoteResultsEl.classList.remove("is-visible");
+      resultsSection.style.display = !isResultPage && (attendanceMode || (context?.is_group && !isAdmin)) ? "none" : "block";
       document.getElementById("voteInstruction").style.display = attendanceMode ? "none" : "block";
       votingSectionLabel.style.display = attendanceMode ? "none" : "block";
 
@@ -1630,6 +1859,7 @@
           submitVoteButton.style.display = "none";
           return;
         }
+        await refreshVoteSubmissionStatus(context);
         await showGroupVoteStep();
         return;
       }
@@ -1645,6 +1875,7 @@
         voterPageTitle.textContent = context?.title || "Voting";
         voteInstruction.textContent = "Silahkan Tentukan Pilihan Anda!";
         attendanceStatus.classList.remove("is-visible", "is-pending");
+        await refreshVoteSubmissionStatus(context);
         return;
       }
 
@@ -1703,19 +1934,132 @@
       const isOpen = isContextOpen(context);
       const hasEndDate = Boolean(getContextEndDate(context));
       const isEnded = hasEndDate && !isOpen;
+      const hasSubmittedVote = isGroupVoteMode
+        ? (groupVoteSubmitted || (isGroupChildContext
+          ? submittedVoteContexts.has(String(context?.id))
+          : groupVoteChildren.some(child => submittedVoteContexts.has(String(child.id)))))
+        : submittedVoteContexts.has(String(context?.id));
+      const isUnavailable = !isOpen || hasSubmittedVote;
+      const submissionBlocked = isUnavailable || voteStatusPending || Boolean(voteStatusError);
+      const tokenVerified = Boolean(tokenInput.value.trim()) && verifiedVoteContexts.has(String(context?.id));
 
       votingOptionsPanel.querySelector(".panel-heading").classList.toggle("is-ended", isEnded);
       if (!isGroupChildContext) updateVotingSectionLabel(context);
       setSessionStatus(sessionStatus, context);
-      tokenPanel.classList.toggle("is-disabled", !isOpen);
-      tokenInput.disabled = !isOpen;
-      submitVoteButton.disabled = !isOpen;
-      submitVoteButton.title = isOpen ? "" : "Sesi voting sudah tidak tersedia.";
+      tokenPanel.classList.toggle("is-disabled", isUnavailable);
+      tokenInput.disabled = isUnavailable;
+      submitVoteButton.disabled = submissionBlocked || !tokenVerified;
+      submitVoteButton.title = hasSubmittedVote
+        ? "Token ini sudah melakukan vote pada konteks ini."
+        : voteStatusError || (isOpen ? "" : "Sesi voting sudah tidak tersedia.");
+
+      if (hasSubmittedVote) {
+        tokenSubmissionStatus.textContent = isGroupVoteMode
+          ? "Token ini sudah mengirimkan vote untuk item group ini."
+          : "Token ini sudah melakukan vote pada konteks ini.";
+        tokenSubmissionStatus.classList.add("is-visible");
+      } else if (voteStatusError) {
+        tokenSubmissionStatus.textContent = voteStatusError;
+        tokenSubmissionStatus.classList.add("is-visible");
+      } else if (voteStatusPending) {
+        tokenSubmissionStatus.textContent = "Memeriksa status token...";
+        tokenSubmissionStatus.classList.add("is-visible");
+      } else {
+        tokenSubmissionStatus.textContent = "";
+        tokenSubmissionStatus.classList.remove("is-visible");
+      }
 
       document.querySelectorAll(".vote-card").forEach(card => {
-        card.classList.toggle("is-disabled", !isOpen);
-        card.setAttribute("aria-disabled", String(!isOpen));
+        const disabled = submissionBlocked;
+        card.classList.toggle("is-disabled", disabled);
+        card.setAttribute("aria-disabled", String(disabled));
+        const optionInput = card.querySelector(".vote-radio");
+        if (optionInput) optionInput.disabled = disabled;
       });
+    }
+
+    async function refreshVoteSubmissionStatus(context) {
+      if (voteStatusDebounce !== null) {
+        clearTimeout(voteStatusDebounce);
+        voteStatusDebounce = null;
+      }
+      const token = tokenInput.value.trim();
+      const requestId = ++voteStatusRequestId;
+      if (token !== lastVoteStatusToken) {
+        lastVoteStatusToken = token;
+        submittedVoteContexts.clear();
+        verifiedVoteContexts.clear();
+        if (isGroupVoteMode) groupVoteSubmitted = false;
+      }
+
+      voteStatusError = "";
+      const targetContexts = isGroupVoteMode ? groupVoteChildren : (context ? [context] : []);
+      if (!token || !targetContexts.length || isAdmin || isAttendanceContext(context)) {
+        voteStatusPending = false;
+        if (isGroupVoteMode) {
+          groupVoteSubmitted = false;
+          syncGroupVoteNavigation();
+        } else {
+          updateVotingAvailability(context);
+        }
+        return;
+      }
+
+      voteStatusPending = true;
+      targetContexts.forEach(targetContext => verifiedVoteContexts.delete(String(targetContext.id)));
+      if (isGroupVoteMode) {
+        updateVotingAvailability(groupVoteChildren[groupVoteIndex], true);
+        syncGroupVoteNavigation();
+      } else {
+        updateVotingAvailability(context);
+      }
+
+      try {
+        const statuses = await Promise.all(targetContexts.map(async targetContext => {
+          const response = await apiPost({
+            action: "getVoteStatus",
+            contextId: targetContext.id,
+            token
+          });
+          if (!response?.success) {
+            const error = new Error(response?.message || "Unable to verify token status.");
+            error.code = response?.code;
+            throw error;
+          }
+          if (typeof response.submitted !== "boolean") {
+            throw new Error("Invalid vote status response.");
+          }
+          return response.submitted === true;
+        }));
+        if (requestId !== voteStatusRequestId || token !== tokenInput.value.trim()) return;
+
+        targetContexts.forEach((targetContext, index) => {
+          const contextId = String(targetContext.id);
+          verifiedVoteContexts.add(contextId);
+          if (statuses[index]) submittedVoteContexts.add(contextId);
+          else submittedVoteContexts.delete(contextId);
+        });
+        if (isGroupVoteMode) {
+          groupVoteSubmitted = statuses.some(Boolean);
+        }
+        voteStatusPending = false;
+      } catch (error) {
+        if (requestId !== voteStatusRequestId || token !== tokenInput.value.trim()) return;
+        console.error("vote status check error:", error);
+        voteStatusPending = false;
+        voteStatusError = error.code === "INVALID_TOKEN"
+          ? "Token tidak valid."
+          : ["ATTENDANCE_REQUIRED", "ATTENDANCE_IN_PROGRESS", "ATTENDANCE_NOT_CONFIGURED"].includes(error.code)
+            ? error.message
+            : "Status token tidak dapat diperiksa. Silakan coba lagi.";
+      }
+
+      if (isGroupVoteMode) {
+        updateVotingAvailability(groupVoteChildren[groupVoteIndex], true);
+        syncGroupVoteNavigation();
+      } else {
+        updateVotingAvailability(context);
+      }
     }
 
     async function getLatestContext(contextId) {
@@ -1747,8 +2091,44 @@
           }
         }
         const json = await apiGet("action=getContexts");
+        if (!json?.success || !Array.isArray(json.contexts)) {
+          throw new Error(json?.message || "Gagal memuat daftar sesi.");
+        }
         contexts = json.contexts || [];
         const availableContexts = isAdmin ? contexts : getVoterContexts(contexts);
+        if (!isAdmin) {
+          if (defaultPageTimer !== null) clearTimeout(defaultPageTimer);
+          defaultPageTimer = null;
+          const now = Date.now();
+          const changeTimes = contexts.flatMap(context => {
+            const end = getContextEndDate(context);
+            const start = context.starts_at ? new Date(context.starts_at) : null;
+            return [end, start]
+              .filter(date => date && !Number.isNaN(date.getTime()) && date.getTime() > now)
+              .map(date => date.getTime());
+          });
+          const nextChange = changeTimes.length
+            ? Math.min(...changeTimes)
+            : null;
+          if (nextChange !== null) {
+            const delay = Math.min(Math.max(nextChange - now + 250, 0), 2147483647);
+            defaultPageTimer = window.setTimeout(() => {
+              defaultPageTimer = null;
+              loadContexts();
+            }, delay);
+          }
+          const showDefaultPage = !availableContexts.length;
+          defaultPage.style.display = showDefaultPage ? "block" : "none";
+          voterSection.style.display = showDefaultPage ? "none" : "block";
+          if (showDefaultPage) {
+            resultsSection.style.display = "none";
+            if (resultsPendingTimer !== null) clearTimeout(resultsPendingTimer);
+            if (groupResultsPendingTimer !== null) clearTimeout(groupResultsPendingTimer);
+            resultsPendingTimer = null;
+            groupResultsPendingTimer = null;
+            return;
+          }
+        }
         ctxSelect.innerHTML = "";
         resultContextSelect.innerHTML = "";
         ctxSelect.style.display = availableContexts.length > 1 ? "block" : "none";
@@ -1796,6 +2176,7 @@
         }
       } catch (err) {
         console.error("loadContexts error", err);
+        alert("Gagal memuat daftar sesi. Silakan coba lagi.");
       } finally {
         showLoading(false);
       }
@@ -1858,7 +2239,7 @@
           const color = getColorByIndex(idx);
           optionColorMap[name] = color;
 
-          if (!img) {
+          if (!img && ctx.default_image !== false) {
             img = createGenericOptionImage(name, color, idx);
           }
 
@@ -1871,11 +2252,11 @@
           const optionMarkup = isResultPage
             ? `
               <div class="vote-option-label" style="color:${color}">${escapeHtml(name)}</div>
-              <img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" onerror="handleImageError(this)">
+              ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" onerror="handleImageError(this)">` : ''}
               ${desc ? `<div class="option-description">${escapeHtml(desc)}</div>` : ''}
             `
             : `
-              <img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" onerror="handleImageError(this)">
+              ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" onerror="handleImageError(this)">` : ''}
               <div class="option-content">
                 <div class="vote-option-label" style="color:${color}">${escapeHtml(name)}</div>
                 ${desc ? `<div class="option-description">${escapeHtml(desc)}</div>` : ''}
@@ -1928,7 +2309,14 @@
 
           // click selects/toggles the option and highlights the card
           div.onclick = () => {
-            if (isAdmin || !isContextOpen(ctx)) return;
+            if (
+              isAdmin ||
+              !isContextOpen(ctx) ||
+              submittedVoteContexts.has(String(ctx.id)) ||
+              groupVoteSubmitted ||
+              voteStatusPending ||
+              voteStatusError
+            ) return;
             const el = document.getElementById(`opt_${safeId}`);
             if (!el) return;
 
@@ -2085,10 +2473,13 @@
       const contextMaxChoicesField = document.getElementById("contextMaxChoicesField");
       const parentContextSelect = document.getElementById("parentContextSelect");
       const parentContextField = document.getElementById("parentContextField");
+      const attendanceContextSelect = document.getElementById("attendanceContextSelect");
+      const attendanceContextField = document.getElementById("attendanceContextField");
       const contextSessionFields = document.getElementById("contextSessionFields");
       const contextEndsAtInput = document.getElementById("contextEndsAt");
       const contextAttendanceField = document.getElementById("contextAttendanceField");
       const contextVerificationsField = document.getElementById("contextVerificationsField");
+      const contextDefaultImageField = document.getElementById("contextDefaultImageField");
       const optionsContainer = document.getElementById("optionsContainer");
       const addOptionButton = document.getElementById("addOption");
 
@@ -2097,8 +2488,12 @@
         const isGroup = contextIsGroupCheckbox.checked;
         const isMultiple = contextIsMultipleCheckbox.checked;
         const isLimited = contextIsLimitedCheckbox.checked;
+        const needsAttendanceSelection = !isAttendance && (isGroup || !parentContextSelect.value);
+        attendanceContextField.style.display = needsAttendanceSelection ? "block" : "none";
+        attendanceContextSelect.disabled = !needsAttendanceSelection;
         optionsContainer.style.display = isAttendance || isGroup ? "none" : "block";
         addOptionButton.style.display = isAttendance || isGroup ? "none" : "block";
+        contextDefaultImageField.style.display = isAttendance || isGroup ? "none" : "block";
         contextSessionFields.style.display = isGroup ? "none" : "block";
         contextEndsAtInput.required = !isGroup;
         contextEndsAtInput.disabled = isGroup;
@@ -2125,6 +2520,7 @@
         updateOptionRequirements();
       };
       contextIsGroupCheckbox.onchange = updateOptionRequirements;
+      parentContextSelect.onchange = updateOptionRequirements;
       contextIsMultipleCheckbox.onchange = updateOptionRequirements;
       contextIsLimitedCheckbox.onchange = updateOptionRequirements;
 
@@ -2210,11 +2606,17 @@
             isMultiple,
             isLimited,
             maxChoices,
+            useDefaultImage: document.getElementById("contextUseDefaultImage").checked,
             verifications: document.getElementById("contextVerifications").checked,
             isGroup,
             parentContextId,
+            attendanceContextId: attendanceContextSelect.value,
             adminKey
           });
+          if (!res?.success) {
+            alert(res?.message || "Gagal membuat sesi.");
+            return;
+          }
           alert(res.message || "Context created!");
           await loadContexts();
         } catch (err) {
@@ -2261,6 +2663,11 @@
         alert("Silakan pilih jawaban pada setiap item group sebelum mengirim.");
         return;
       }
+      for (const child of groupVoteChildren) {
+        const answer = groupVoteAnswers[String(child.id)];
+        const selectedCount = Array.isArray(answer) ? answer.length : 1;
+        if (!validateChoiceLimit(child, selectedCount)) return;
+      }
 
       showLoading(true, "Submitting group vote...");
       try {
@@ -2275,19 +2682,32 @@
           })))
         });
         if (!response?.success) {
+          if (response?.code === "TOKEN_ALREADY_USED") {
+            groupVoteSubmitted = true;
+            groupVoteChildren.forEach(child => submittedVoteContexts.add(String(child.id)));
+            updateVotingAvailability(groupVoteChildren[groupVoteIndex], true);
+            syncGroupVoteNavigation();
+          }
           alert(response?.message || "Group vote gagal disimpan.");
           return;
         }
 
         pendingVoteIds = response.voteIds || [];
         pendingVoteId = null;
+        pendingVoteContextId = String(parentContextId);
+        groupVoteChildren.forEach(child => submittedVoteContexts.add(String(child.id)));
         groupVoteSubmitted = true;
+        voteStatusError = "";
+        voteStatusPending = false;
+        updateVotingAvailability(groupVoteChildren[groupVoteIndex], true);
         syncGroupVoteNavigation();
         if (response.requiresVerification && pendingVoteIds.length) {
           openVoterModal();
         } else {
           pendingVoteIds = [];
-          alert("Semua pilihan berhasil disimpan. Terima kasih!");
+          pendingVoteContextId = null;
+          alert("Semua pilihan berhasil disimpan. Hasil Vote akan muncul setelah sesi selesai.");
+          await showGroupVoteResults();
         }
       } catch (error) {
         console.error("submit group vote error:", error);
@@ -2310,7 +2730,33 @@
       await showGroupVoteStep();
     });
 
-    tokenInput.addEventListener("input", syncGroupVoteNavigation);
+    tokenInput.addEventListener("input", () => {
+      syncGroupVoteNavigation();
+      voteStatusRequestId += 1;
+      voteStatusPending = false;
+      voteStatusError = "";
+      const token = tokenInput.value.trim();
+      if (token !== lastVoteStatusToken) {
+        lastVoteStatusToken = token;
+        submittedVoteContexts.clear();
+        verifiedVoteContexts.clear();
+        if (isGroupVoteMode) groupVoteSubmitted = false;
+      }
+      if (voteStatusDebounce !== null) clearTimeout(voteStatusDebounce);
+
+      const context = contexts.find(item => String(item.id) === String(ctxSelect.value));
+      if (isGroupVoteMode) {
+        updateVotingAvailability(groupVoteChildren[groupVoteIndex], true);
+        syncGroupVoteNavigation();
+      } else {
+        updateVotingAvailability(context);
+      }
+      if (!token || !context) return;
+      voteStatusDebounce = window.setTimeout(() => {
+        voteStatusDebounce = null;
+        refreshVoteSubmissionStatus(context);
+      }, 400);
+    });
     
     // ---- Submit vote ----
     // CLICK: Submit Vote
@@ -2324,9 +2770,10 @@
       const selectedEls = Array.from(document.querySelectorAll("input[name='voteOption']:checked"));
       const token = document.getElementById("tokenInput").value.trim();
 
+      if (!contextId) { alert("Context not selected"); return; }
+      if (!validateChoiceLimit(cachedContext, selectedEls.length)) return;
       if (!selectedEls.length) { alert(cachedContext?.is_multiple ? "Pilih minimal satu opsi." : "Please select a vote option."); return; }
       if (!token) { alert("Token is required."); return; }
-      if (!contextId) { alert("Context not selected"); return; }
 
       if (!isContextOpen(cachedContext)) {
         updateVotingAvailability(cachedContext);
@@ -2346,6 +2793,7 @@
         alert("Sesi voting telah berakhir. Vote tidak dikirim.");
         return;
       }
+      if (!validateChoiceLimit(activeContext, selectedEls.length)) return;
 
       const choice = cachedContext?.is_multiple ? JSON.stringify(selectedEls.map(el => el.value)) : selectedEls[0].value;
       const fingerprint = navigator.userAgent || "";
@@ -2372,9 +2820,20 @@
         if (res?.code === "SESSION_ENDED") {
           updateVotingAvailability({ ends_at: new Date(Date.now() - 1).toISOString() });
         }
+        if (res?.code === "TOKEN_ALREADY_USED") {
+          submittedVoteContexts.add(String(contextId));
+          voteStatusError = "";
+          updateVotingAvailability(activeContext);
+        }
         alert(res?.message || "Failed to submit vote.");
         return;
       }
+
+      submittedVoteContexts.add(String(contextId));
+      pendingVoteContextId = String(contextId);
+      voteStatusError = "";
+      voteStatusPending = false;
+      updateVotingAvailability(activeContext);
 
       // Save numeric voteId  for fallback & later saveVoterInfo
       function isUUIDv4(str) {
@@ -2396,7 +2855,8 @@
       } else {
         pendingVoteId = null;
         pendingVoteIds = [];
-        alert("Vote berhasil disimpan. Terima kasih!");
+        pendingVoteContextId = null;
+        alert("Vote berhasil disimpan. Hasil Vote akan muncul setelah sesi selesai.");
       }
     });
 
@@ -2454,11 +2914,19 @@
         pendingVoteId = null;
         pendingVoteIds = [];
         if (isGroupVoteMode) {
+          groupVoteChildren.forEach(child => submittedVoteContexts.delete(String(child.id)));
           groupVoteSubmitted = false;
           syncGroupVoteNavigation();
+        } else if (pendingVoteContextId) {
+          submittedVoteContexts.delete(pendingVoteContextId);
         }
+        const cancelledContext = contexts.find(context => String(context.id) === String(ctxSelect.value));
+        pendingVoteContextId = null;
+        voteStatusError = "";
+        voteStatusPending = false;
         closeVoterModal();
         alert("Vote dibatalkan karena identitas tidak diisi.");
+        await refreshVoteSubmissionStatus(cancelledContext);
         if (!isGroupVoteMode) await loadResults();
       } catch (err) {
           console.error("deleteVote network error:", err);
@@ -2486,15 +2954,20 @@
           return;
         }
         // success
-        alert("Vote & Identitas tersimpan. Terima kasih!");
+        alert("Vote & Identitas tersimpan. Hasil Vote akan muncul setelah sesi selesai.");
         // close modal and clear state
         pendingVoteId = null;
         pendingVoteIds = [];
         const groupSubmission = isGroupVoteMode;
+        pendingVoteContextId = null;
         closeVoterModal();
         // optionally persist name/email for future (if you want)
         // localStorage.setItem("voter_name", name); localStorage.setItem("voter_email", email);
-        if (!groupSubmission) await loadResults();
+        if (!groupSubmission) {
+          await loadResults();
+        } else {
+          await showGroupVoteResults();
+        }
       } catch (err) {
         console.error("saveVoterInfo network error:", err);
         alert("Network error while saving identity.");
@@ -2516,6 +2989,9 @@
 
     // ensure lastVoteRowSaved reset on context change or reload to avoid stale values
     ctxSelect.onchange = async () => {
+      voteStatusRequestId += 1;
+      verifiedVoteContexts.clear();
+      submitVoteButton.disabled = true;
       lastVoteRowSaved = null;
       Object.keys(optionColorMap).forEach(k => delete optionColorMap[k]);
       resultContextSelect.value = ctxSelect.value;
@@ -2545,21 +3021,93 @@
       document.getElementById("printQrCards").onclick = () => window.print();
     }
 
+    const voteCountBadgePlugin = {
+      id: "voteCountBadge",
+      afterDatasetsDraw(chart) {
+        const { ctx, chartArea } = chart;
+        ctx.save();
+        ctx.font = "700 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        chart.data.datasets.forEach((dataset, datasetIndex) => {
+          if (!chart.isDatasetVisible(datasetIndex)) return;
+          const meta = chart.getDatasetMeta(datasetIndex);
+          meta.data.forEach((bar, index) => {
+            const value = meta.controller.getParsed(index)?.y;
+            if (bar.hidden || !Number.isFinite(value)) return;
+
+            const label = String(value);
+            const width = ctx.measureText(label).width + 12;
+            const height = 18;
+            const x = Math.max(chartArea.left, Math.min(bar.x - width / 2, chartArea.right - width));
+            const y = Math.max(0, bar.y - height - 4);
+            const radius = 4;
+
+            ctx.fillStyle = "#173b2a";
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.fill();
+
+            ctx.fillStyle = "#fff";
+            ctx.fillText(label, x + width / 2, y + height / 2);
+          });
+        });
+        ctx.restore();
+      }
+    };
+
     // ---- Load results ----
     async function loadResults(
       contextId = isResultPage ? resultContextSelect.value : ctxSelect.value,
       activeContext = contexts.find(context => context.id === contextId)
     ) {
+      if (resultsPendingTimer !== null) {
+        clearTimeout(resultsPendingTimer);
+        resultsPendingTimer = null;
+      }
       if (!contextId) return;
+      const sessionEndDate = getContextEndDate(activeContext);
+      if (!isAdmin && (!sessionEndDate || isContextOpen(activeContext))) {
+        resultsSection.classList.add("results-pending");
+        if (sessionEndDate) {
+          const delay = Math.min(
+            Math.max(sessionEndDate.getTime() - Date.now() + 250, 0),
+            2147483647
+          );
+          resultsPendingTimer = window.setTimeout(() => {
+            resultsPendingTimer = null;
+            const selectedContextId = isResultPage ? resultContextSelect.value : ctxSelect.value;
+            if (String(selectedContextId) !== String(contextId)) return;
+            const latestContext = contexts.find(context => String(context.id) === String(contextId));
+            updateVotingAvailability(latestContext);
+            loadResults(contextId, latestContext);
+          }, delay);
+        }
+        return;
+      }
+      resultsSection.classList.remove("results-pending");
       showLoading(true, "Loading results...");
       if (!Object.keys(optionColorMap).length) {
         await renderOptions(activeContext);
       }
       try {
-        const json = await apiGet(`action=getResults&contextId=${contextId}`);
+        const json = await apiPost({ action: "getResults", contextId, adminKey: isAdmin ? adminKey : "" });
         if (!json.success) {
           console.warn("Error getResults", json);
           showLoading(false);
+          return;
+        }
+        if (json.available === false) {
+          resultsSection.classList.add("results-pending");
           return;
         }
 
@@ -2579,6 +3127,7 @@
         if (chart) chart.destroy();
         chart = new Chart(chartCanvas, {
           type: "bar",
+          plugins: [voteCountBadgePlugin],
           data: {
             labels,
             datasets: [{
@@ -2598,6 +3147,7 @@
           options: isResultPage ? {
             responsive: true,
             maintainAspectRatio: false,
+            layout: { padding: { top: 24 } },
             animation: {
               duration: 650,
               easing: "easeOutQuart"
@@ -2625,8 +3175,9 @@
           } : {
             responsive: true,
             maintainAspectRatio: false,
+            layout: { padding: { top: 24 } },
             scales: {
-              y: { beginAtZero: true }
+              y: { beginAtZero: true, ticks: { precision: 0 } }
             },
             plugins: {
               legend: { display: false }
@@ -2657,14 +3208,15 @@
         const name = typeof option === "object" && option !== null
           ? option.name || option.title || "Option"
           : String(option);
-        const image = typeof option === "object" && option !== null && option.img
-          ? option.img
-          : createGenericOptionImage(name, optionColorMap[name] || "#2563eb");
+        const uploadedImage = typeof option === "object" && option !== null ? option.img : "";
+        const image = uploadedImage || (context.default_image !== false
+          ? createGenericOptionImage(name, optionColorMap[name] || "#2563eb")
+          : "");
         const count = results[name] || 0;
 
         return `
           <div class="result-media-card">
-            <img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" onerror="handleImageError(this)">
+            ${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" onerror="handleImageError(this)">` : ''}
             <div class="result-media-info">
               <span class="result-media-name">${escapeHtml(name)}</span>
               <span class="result-media-votes">${count}</span>
@@ -2674,6 +3226,111 @@
       }).join("");
     }
 
+    async function showGroupVoteResults() {
+      if (!groupVoteChildren.length) return;
+      if (groupResultsPendingTimer !== null) {
+        clearTimeout(groupResultsPendingTimer);
+        groupResultsPendingTimer = null;
+      }
+
+      groupVoteNavigation.classList.remove("is-visible");
+      votingOptionsPanel.style.display = "none";
+      tokenPanel.style.display = "none";
+      groupVoteResultsEl.classList.add("is-visible");
+
+      groupResultCharts.forEach(chartInstance => chartInstance.destroy());
+      groupResultCharts = [];
+      groupVoteResultsList.innerHTML = "";
+      const hasOpenChildSession = groupVoteChildren.some(child => (
+        !getContextEndDate(child) || isContextOpen(child)
+      ));
+      groupVoteResultsNotice.classList.toggle("is-visible", hasOpenChildSession);
+      groupVoteResultsList.style.display = hasOpenChildSession ? "none" : "flex";
+      if (hasOpenChildSession) {
+        const endDates = groupVoteChildren.map(getContextEndDate);
+        if (endDates.every(Boolean)) {
+          const latestEndTime = Math.max(...endDates.map(endDate => endDate.getTime()));
+          const delay = Math.min(Math.max(latestEndTime - Date.now() + 250, 0), 2147483647);
+          groupResultsPendingTimer = window.setTimeout(() => {
+            groupResultsPendingTimer = null;
+            if (isGroupVoteMode && groupVoteResultsEl.classList.contains("is-visible")) {
+              showGroupVoteResults();
+            }
+          }, delay);
+        }
+        return;
+      }
+
+      for (const child of groupVoteChildren) {
+        let options = child.options;
+        if (typeof options === "string") {
+          try {
+            options = JSON.parse(options);
+          } catch (error) {
+            options = [];
+          }
+        }
+        const labels = (options || []).map(option => (
+          typeof option === "object" && option !== null ? (option.name || option.title || "Option") : String(option)
+        ));
+        const colors = labels.map((_, idx) => getColorByIndex(idx));
+
+        let results = {};
+        try {
+          const json = await apiPost({ action: "getResults", contextId: child.id });
+          if (json?.available === false) {
+            groupVoteResultsNotice.classList.add("is-visible");
+            groupVoteResultsList.style.display = "none";
+            return;
+          }
+          results = json?.results || {};
+        } catch (error) {
+          console.error("getResults error for group child:", error);
+        }
+        const data = labels.map(label => results[label] || 0);
+
+        const card = document.createElement("div");
+        card.className = "group-result-card";
+        card.innerHTML = `
+          <div class="group-result-title">${escapeHtml(child.title)}</div>
+          <div class="group-result-canvas-wrap"><canvas></canvas></div>
+        `;
+        groupVoteResultsList.appendChild(card);
+
+        const canvas = card.querySelector("canvas");
+        groupResultCharts.push(new Chart(canvas, {
+          type: "bar",
+          plugins: [voteCountBadgePlugin],
+          data: {
+            labels,
+            datasets: [{
+              data,
+              backgroundColor: colors,
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 24 } },
+            scales: {
+              y: { beginAtZero: true, ticks: { precision: 0 } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                displayColors: false,
+                callbacks: {
+                  label: context => ` ${context.parsed.y} vote`
+                }
+              }
+            }
+          }
+        }));
+      }
+    }
+
+    document.getElementById("refreshDefaultPage").onclick = () => loadContexts();
     document.getElementById("refreshResults").onclick = () => loadResults();
     // initial
     loadContexts();

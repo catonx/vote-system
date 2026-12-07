@@ -1,19 +1,21 @@
 /** 
  * Code.gs - QuickVote backend
  * - Sheets used:
- *   - "Contexts"  (context_id, title, options, created_at, ends_at)
- *   - "Votes"     (context_id, token, fingerprint, choice, timestamp)
- *   - optional "Tokens" (Token, Identifier, Used)  => if present, tokens must be valid
+ *   - "Contexts"  (context_id, title, options, created_at, ends_at, attendance, ...,
+ *                  attendance_context_id)
+ *   - "Votes"     (vote_id, contextId, token, choice, timestamp, fingerprint, voters)
+ *   - "Tokens"    (Token, Identifier, Used)
  *
  * API:
  * GET  ?action=getContexts
  * GET  ?action=getResults&contextId=...
  * POST body JSON { action:"createContext", title:"..", options:[..] }
- * POST body JSON { action:"vote", contextId:"..", token:"..", choice:"..", fingerprint:".." }
- * POST body JSON { action:"deleteContext", contextId:".." }   (admin)
+ * POST body JSON { action:"submitVote", contextId:"..", token:"..", choice:"..", fingerprint:".." }
  *
  * Notes:
- * - Token whitelist enforced only if sheet "Tokens" exists.
+ * - Voting contexts with attendance_context_id set open when that attendance session ends
+ *   and require recorded attendance. Blank means no attendance is required.
+ *   Group children inherit this from their parent group.
  * - Double-vote prevented per (contextId, token).
  /**
  * === SHEET NAMES ===
@@ -132,7 +134,44 @@ function getMaxChoices(context) {
   const index = context && context.headerMap.max_choices;
   if (index === undefined) return null;
   const value = Number(context.row[index]);
-  return Number.isFinite(value) && value > 0 ? value : null;
+  return Number.isInteger(value) && value > 0 ? value : null;
+}
+
+function getAttendanceRequirement(contextSheet, context) {
+  const parentIndex = context.headerMap.parent_context_id;
+  const parentId = parentIndex === undefined ? "" : String(context.row[parentIndex] || "").trim();
+  const owner = parentId ? getContextById(contextSheet, parentId) : context;
+  if (!owner || (parentId && !isGroupContext(owner))) {
+    return { success: false, code: "ATTENDANCE_NOT_CONFIGURED", message: "Sesi absensi untuk voting belum dikonfigurasi." };
+  }
+  const index = owner.headerMap.attendance_context_id;
+  const attendanceId = index === undefined ? "" : String(owner.row[index] || "").trim();
+  if (!attendanceId) return { success: true, required: false };
+  const attendance = attendanceId && getContextById(contextSheet, attendanceId);
+  const endsAtIndex = attendance ? attendance.headerMap.ends_at : undefined;
+  const endsAt = endsAtIndex === undefined ? null : parseContextEndDate(attendance.row[endsAtIndex]);
+  if (!attendance || !isAttendanceContext(attendance) || !endsAt) {
+    return { success: false, code: "ATTENDANCE_NOT_CONFIGURED", message: "Sesi absensi untuk voting belum dikonfigurasi." };
+  }
+  return { success: true, required: true, attendanceId, endsAt };
+}
+
+function validateAttendanceRequirement(contextSheet, context, token, rows) {
+  const requirement = getAttendanceRequirement(contextSheet, context);
+  if (!requirement.success) return requirement;
+  if (!requirement.required) return { success: true };
+  if (requirement.endsAt.getTime() > Date.now()) {
+    return { success: false, code: "ATTENDANCE_IN_PROGRESS", message: "Sesi absensi masih berlangsung. Voting dimulai setelah sesi absensi berakhir." };
+  }
+  const recorded = rows.some(row => (
+    String(row[1]) === requirement.attendanceId &&
+    String(row[2]).trim() === String(token).trim() &&
+    String(row[3]).trim().toLowerCase() === "hadir"
+  ));
+  if (!recorded) {
+    return { success: false, code: "ATTENDANCE_REQUIRED", message: "Anda belum melakukan absensi, dan sesi absensi telah berakhir. Voting hanya dapat dilakukan oleh peserta yang sudah melakukan absensi." };
+  }
+  return { success: true };
 }
 
 function validateOpenSession(contextSheet, contextId) {
@@ -193,8 +232,12 @@ function validateOpenContext(contextSheet, contextId, choice) {
     }
     if (isLimitedContext(context)) {
       const maxChoices = getMaxChoices(context);
-      if (maxChoices && uniqueChoices.length > maxChoices) {
-        return { success: false, code: "TOO_MANY_CHOICES", message: "Pilih maksimal " + maxChoices + " opsi." };
+      if (maxChoices === null) {
+        return { success: false, code: "INVALID_MAX_CHOICES", message: "The maximum choices configured for this context is invalid." };
+      }
+      if (uniqueChoices.length !== maxChoices) {
+        const code = uniqueChoices.length > maxChoices ? "TOO_MANY_CHOICES" : "TOO_FEW_CHOICES";
+        return { success: false, code, message: "Pilih tepat " + maxChoices + " opsi." };
       }
     }
     return { success: true, context, endsAt, choices: uniqueChoices };
@@ -260,7 +303,7 @@ function handleAction(action, data) {
     case "createContext": {
       const adminError = requireAdminKey(data);
       if (adminError) return adminError;
-      const { title, options, endsAt, ends_at, attendance, verifications, isGroup, parentContextId, isMultiple, isLimited, maxChoices } = data;
+      const { title, options, endsAt, ends_at, attendance, verifications, isGroup, parentContextId, isMultiple, isLimited, maxChoices, useDefaultImage, attendanceContextId } = data;
       const groupContext = String(isGroup).trim().toLowerCase() === "true";
       const parentId = String(parentContextId || "").trim();
       const endDate = parseContextEndDate(endsAt || ends_at);
@@ -272,6 +315,7 @@ function handleAction(action, data) {
       }
       const isAttendance = !groupContext && String(attendance).trim().toLowerCase() === "true";
       const requiresVerification = !groupContext && String(verifications).trim().toLowerCase() === "true";
+      const useDefaultImageValue = String(useDefaultImage).trim().toLowerCase() !== "false";
       if (isAttendance && parentId) {
         return { success: false, code: "ATTENDANCE_CANNOT_BE_GROUP_CHILD", message: "Attendance contexts cannot be added as voting group children." };
       }
@@ -279,15 +323,15 @@ function handleAction(action, data) {
       const limitedContext = multipleContext && String(isLimited).trim().toLowerCase() === "true";
       let maxChoicesValue = null;
       if (limitedContext) {
-        maxChoicesValue = parseInt(maxChoices, 10);
-        if (!Number.isFinite(maxChoicesValue) || maxChoicesValue < 1) {
+        maxChoicesValue = Number(maxChoices);
+        if (!Number.isInteger(maxChoicesValue) || maxChoicesValue < 1) {
           return { success: false, code: "INVALID_MAX_CHOICES", message: "Max choices must be a number of at least 1." };
         }
       }
       let sheet = ss.getSheetByName(SHEET_CONTEXTS);
       if (!sheet) {
         sheet = ss.insertSheet(SHEET_CONTEXTS);
-        sheet.appendRow(["context_id", "title", "options", "created_at", "ends_at", "attendance", "verifications", "is_group", "parent_context_id", "is_multiple", "is_limited", "max_choices"]);
+        sheet.appendRow(["context_id", "title", "options", "created_at", "ends_at", "attendance", "verifications", "is_group", "parent_context_id", "is_multiple", "is_limited", "max_choices", "default_image", "attendance_context_id"]);
       } else {
         const headerMap = getContextHeaderMap(sheet);
         if (headerMap.ends_at === undefined) {
@@ -314,6 +358,21 @@ function handleAction(action, data) {
       }
       const contextId = Utilities.getUuid();
       const headerMap = getContextHeaderMap(sheet);
+      const requestedAttendanceId = !isAttendance && !parentId ? String(attendanceContextId || "").trim() : "";
+      if (requestedAttendanceId) {
+        if (headerMap.attendance_context_id === undefined) {
+          return { success: false, code: "ATTENDANCE_COLUMN_MISSING", message: "Tambahkan kolom attendance_context_id pada sheet Contexts." };
+        }
+        const attendanceContext = getContextById(sheet, requestedAttendanceId);
+        const attendanceEndIndex = attendanceContext ? attendanceContext.headerMap.ends_at : undefined;
+        const attendanceEnd = attendanceEndIndex === undefined ? null : parseContextEndDate(attendanceContext.row[attendanceEndIndex]);
+        if (!attendanceContext || !isAttendanceContext(attendanceContext) || !attendanceEnd) {
+          return { success: false, code: "ATTENDANCE_NOT_CONFIGURED", message: "Pilih sesi absensi yang memiliki waktu berakhir valid." };
+        }
+        if (endDate && endDate.getTime() <= attendanceEnd.getTime()) {
+          return { success: false, code: "INVALID_END_TIME", message: "Waktu berakhir voting harus setelah sesi absensi berakhir." };
+        }
+      }
       const row = new Array(Math.max(sheet.getLastColumn(), 5)).fill("");
       row[headerMap.context_id] = contextId;
       row[headerMap.title] = title;
@@ -327,6 +386,8 @@ function handleAction(action, data) {
       if (headerMap.is_multiple !== undefined) row[headerMap.is_multiple] = multipleContext;
       if (headerMap.is_limited !== undefined) row[headerMap.is_limited] = limitedContext;
       if (headerMap.max_choices !== undefined) row[headerMap.max_choices] = maxChoicesValue === null ? "" : maxChoicesValue;
+      if (headerMap.default_image !== undefined) row[headerMap.default_image] = useDefaultImageValue;
+      if (headerMap.attendance_context_id !== undefined && requestedAttendanceId) row[headerMap.attendance_context_id] = requestedAttendanceId;
       sheet.appendRow(row);
       return { success: true, contextId };
     }
@@ -363,8 +424,27 @@ function handleAction(action, data) {
           r[headerMap.is_limited] === true ||
           String(r[headerMap.is_limited] || "").trim().toLowerCase() === "true"
         ),
-        max_choices: headerMap.max_choices === undefined || r[headerMap.max_choices] === "" ? null : Number(r[headerMap.max_choices])
+        max_choices: headerMap.max_choices === undefined || r[headerMap.max_choices] === "" ? null : Number(r[headerMap.max_choices]),
+        default_image: headerMap.default_image === undefined || r[headerMap.default_image] === "" || (
+          r[headerMap.default_image] === true ||
+          String(r[headerMap.default_image] || "").trim().toLowerCase() === "true"
+        )
       }));
+      const contextsById = new Map(contexts.map(context => [String(context.id), context]));
+      const rowsById = new Map(rows.map(row => [String(row[headerMap.context_id]), row]));
+      contexts.forEach(context => {
+        if (context.attendance) return;
+        const parent = context.parent_context_id && contextsById.get(context.parent_context_id);
+        const ownerRow = context.parent_context_id
+          ? (parent && parent.is_group ? rowsById.get(String(parent.id)) : null)
+          : rowsById.get(String(context.id));
+        const attendanceId = headerMap.attendance_context_id === undefined || !ownerRow
+          ? "" : String(ownerRow[headerMap.attendance_context_id] || "").trim();
+        const attendance = contextsById.get(attendanceId);
+        const endsAt = attendance && attendance.attendance ? parseContextEndDate(attendance.ends_at) : null;
+        context.attendance_context_id = endsAt ? attendanceId : "";
+        context.starts_at = endsAt ? endsAt.toISOString() : "";
+      });
       return { success: true, contexts };
     }
 
@@ -418,6 +498,33 @@ function handleAction(action, data) {
         String(row[3]).trim().toLowerCase() === "hadir"
       ));
       return { success: true, recorded: Boolean(attendance) };
+    }
+
+    case "getVoteStatus": {
+      const contextId = String(data && data.contextId || "").trim();
+      const token = String(data && data.token || "").trim();
+      if (!contextId || !token) {
+        return { success: false, code: "MISSING_VOTE_STATUS_FIELDS", message: "Context and token are required." };
+      }
+      if (!isValidToken(token)) {
+        return { success: false, code: "INVALID_TOKEN", message: "Invalid or unauthorized token." };
+      }
+      if (!getContextById(contextSheet, contextId)) {
+        return { success: false, code: "CONTEXT_NOT_FOUND", message: "Voting context not found." };
+      }
+
+      const sheet = ss.getSheetByName(SHEET_VOTES);
+      const rows = sheet && sheet.getLastRow() >= 2 ? sheet.getDataRange().getValues().slice(1) : [];
+      const context = getContextById(contextSheet, contextId);
+      if (!isAttendanceContext(context)) {
+        const eligibility = validateAttendanceRequirement(contextSheet, context, token, rows);
+        if (!eligibility.success) return eligibility;
+      }
+      const submitted = rows.some(row => (
+        String(row[1]) === contextId &&
+        String(row[2]).trim() === token
+      ));
+      return { success: true, submitted };
     }
 
     case "getTokens": {
@@ -476,7 +583,9 @@ function handleAction(action, data) {
     }
 
     case "submitVote": {
-      const { contextId, token, choice, fingerprint } = data;
+      const { choice, fingerprint } = data;
+      const contextId = String(data.contextId || "").trim();
+      const token = String(data.token || "").trim();
       if (!contextId || !token || !choice) {
         return { success: false, message: "Missing required vote fields." };
       }
@@ -487,8 +596,7 @@ function handleAction(action, data) {
         return { success: false, code: "ATTENDANCE_ONLY", message: "This context is for attendance only." };
       }
 
-      // If Tokens sheet exists, enforce whitelist
-      if (ss.getSheetByName("Tokens") && !isValidToken(token)) {
+      if (!isValidToken(token)) {
         return { success: false, code: "INVALID_TOKEN", message: "Invalid or unauthorized token." };
       }
 
@@ -507,8 +615,10 @@ function handleAction(action, data) {
           ? sheet.getRange(2, 1, lastRow - 1, 7).getValues()
           : [];
 
+        const eligibility = validateAttendanceRequirement(contextSheet, finalContextValidation.context, token, rows);
+        if (!eligibility.success) return eligibility;
         const voteId = Utilities.getUuid();
-        const already = rows.find(r => String(r[1]) === String(contextId) && String(r[2]) === String(token));
+        const already = rows.find(r => String(r[1]) === contextId && String(r[2]).trim() === token);
         if (already) {
           return { success: false, code: "TOKEN_ALREADY_USED", message: "Token already used for this context" };
         }
@@ -517,6 +627,7 @@ function handleAction(action, data) {
         const timezone = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
         const timestamp = Utilities.formatDate(new Date(), timezone, "yyyy-MM-dd HH:mm:ss");
         sheet.appendRow([voteId, contextId, token, choiceToStore, timestamp, fingerprint || "", ""]);
+        SpreadsheetApp.flush();
 
         Logger.log("submitVote return payload: " + JSON.stringify({
           success: true,
@@ -603,6 +714,10 @@ function handleAction(action, data) {
         const sheet = ensureVotesSheet(ss);
         const lastRow = sheet.getLastRow();
         const rows = lastRow > 1 ? sheet.getRange(2, 1, lastRow - 1, 7).getValues() : [];
+        for (const answer of finalValidations) {
+          const eligibility = validateAttendanceRequirement(contextSheet, answer.context, token, rows);
+          if (!eligibility.success) return eligibility;
+        }
         const duplicate = finalValidations.find(answer => rows.some(row => (
           String(row[1]) === answer.contextId && String(row[2]).trim() === token
         )));
@@ -617,6 +732,7 @@ function handleAction(action, data) {
           voteIds[index], answer.contextId, token, answer.choice, timestamp, data.fingerprint || "", ""
         ]);
         sheet.getRange(sheet.getLastRow() + 1, 1, newRows.length, 7).setValues(newRows);
+        SpreadsheetApp.flush();
 
         const requiresVerification = finalValidations.some(answer => (
           answer.context.headerMap.verifications === undefined ||
@@ -630,7 +746,9 @@ function handleAction(action, data) {
     }
 
     case "submitAttendance": {
-      const { contextId, token, fingerprint } = data;
+      const { fingerprint } = data;
+      const contextId = String(data.contextId || "").trim();
+      const token = String(data.token || "").trim();
       if (!contextId || !token) {
         return { success: false, code: "MISSING_ATTENDANCE_FIELDS", message: "Context and token are required." };
       }
@@ -640,7 +758,7 @@ function handleAction(action, data) {
       if (!isAttendanceContext(sessionValidation.context)) {
         return { success: false, code: "NOT_ATTENDANCE_CONTEXT", message: "This context is not for attendance." };
       }
-      if (ss.getSheetByName(SHEET_TOKENS) && !isValidToken(token)) {
+      if (!isValidToken(token)) {
         return { success: false, code: "INVALID_TOKEN", message: "Invalid or unauthorized token." };
       }
 
@@ -654,7 +772,7 @@ function handleAction(action, data) {
         const rows = lastRow > 1
           ? sheet.getRange(2, 1, lastRow - 1, 7).getValues()
           : [];
-        const already = rows.find(row => String(row[1]) === String(contextId) && String(row[2]) === String(token));
+        const already = rows.find(row => String(row[1]) === contextId && String(row[2]).trim() === token);
         if (already) {
           return { success: false, code: "ATTENDANCE_ALREADY_RECORDED", message: "Attendance already recorded for this context." };
         }
@@ -663,6 +781,7 @@ function handleAction(action, data) {
         const timezone = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
         const timestamp = Utilities.formatDate(new Date(), timezone, "yyyy-MM-dd HH:mm:ss");
         sheet.appendRow([voteId, contextId, token, "Hadir", timestamp, fingerprint || "", ""]);
+        SpreadsheetApp.flush();
         return { success: true, message: "Attendance recorded successfully.", voteId };
       } finally {
         lock.releaseLock();
@@ -709,6 +828,13 @@ function handleAction(action, data) {
 
     case "getResults": {
       const { contextId } = data;
+      const context = getContextById(contextSheet, contextId);
+      const endsAtIndex = context && context.headerMap.ends_at;
+      const endsAt = endsAtIndex === undefined ? null : parseContextEndDate(context.row[endsAtIndex]);
+      if (!isValidAdminKey(data && data.adminKey) && (!endsAt || endsAt.getTime() > Date.now())) {
+        return { success: true, available: false, results: {} };
+      }
+
       const sheet = ss.getSheetByName(SHEET_VOTES);
       if (!sheet) return { success: true, results: {} };
 
@@ -740,17 +866,30 @@ function handleAction(action, data) {
       if (!voteId) {
         return { success: false, error: "voteId is required" };
       }
-      // const sheet = ss.getSheetByName(SHEET_VOTES);
-      const sheet = ensureVotesSheet(ss);
-
-      const values = sheet.getDataRange().getValues();
-      for (let i = 1; i < values.length; i++) {
-        if (values[i][0] === voteId) {
-          sheet.deleteRow(i + 1);
-          return { success: true, message: "Vote deleted", voteId: voteId };
+      const lock = LockService.getScriptLock();
+      lock.waitLock(10000);
+      try {
+        const sheet = ensureVotesSheet(ss);
+        const values = sheet.getDataRange().getValues();
+        for (let i = 1; i < values.length; i++) {
+          if (values[i][0] === voteId) {
+            const context = getContextById(contextSheet, values[i][1]);
+            if (!context) {
+              return { success: false, code: "CONTEXT_NOT_FOUND", message: "Sesi untuk catatan ini tidak ditemukan." };
+            }
+            if (isAttendanceContext(context)) {
+              const adminError = requireAdminKey(data);
+              if (adminError) return adminError;
+            }
+            sheet.deleteRow(i + 1);
+            SpreadsheetApp.flush();
+            return { success: true, message: "Vote deleted", voteId: voteId };
+          }
         }
+        return { success: false, message: "Vote not found" };
+      } finally {
+        lock.releaseLock();
       }
-      return { success: false, message: "Vote not found" };
     }
 
     default:
